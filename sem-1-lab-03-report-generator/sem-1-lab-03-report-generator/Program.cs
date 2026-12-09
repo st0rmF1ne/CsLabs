@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace generator;
+
 
 public class Program
 {
@@ -35,14 +35,22 @@ public class Program
             if (line.Contains("Событие началось:"))
             {
                 EventIsRunning = true;
-                int messageStart = line.IndexOf("] ") + 2;
-                int winnerEnd = line.IndexOf(" объявлены победителями");
-                winner = line.Substring(messageStart, winnerEnd - messageStart);
+
 
             }
             else if (line.Contains("Событие \"Восстание Ледяного Пламени\" закрыто"))
             {
                 EventIsRunning = false;
+            }
+            else if (EventIsRunning && line.Contains(" объявлены победителями"))
+            {
+                int bracketIdx = line.IndexOf("] ");
+                int messageStart = bracketIdx >= 0 ? bracketIdx + 2 : 0;
+                int winnerEnd = line.IndexOf(" объявлены победителями", messageStart);
+                if (winnerEnd > messageStart)
+                {
+                    winner = line.Substring(messageStart, winnerEnd - messageStart).Trim();
+                }
             }
         }
         return winner;
@@ -52,41 +60,73 @@ public class Program
     {
         bool EventIsRunning = false;
         int points = 0;
+        const string startText = "Ночные совы получили ";
         foreach (string line in lines)
         {
             if (line.Contains("Событие началось:"))
             {
                 EventIsRunning = true;
-                const string startText = "Ночные совы получили ";
-                int start = line.IndexOf((startText) + startText.Length);
-                int end = line.IndexOf(" очков", start);
-                points = int.Parse(line.Substring(start, end - start));
+
             }
             else if (line.Contains("Событие \"Восстание Ледяного Пламени\" закрыто"))
             {
                 EventIsRunning = false;
             }
-        }
+            else if(EventIsRunning)
+            {
+                int foundIndex = line.IndexOf(startText);
+                if (foundIndex >= 0)
+                {
+                    int start = foundIndex + startText.Length;
+                    int end = line.IndexOf(" очков", start);
+                    if (end > start)
+                    {
+                        points = int.Parse(line.Substring(start, end - start));
+                    }
+                }
+            }
 
+        }
         return points;
+        
     }
     public static string Loot(string[] lines)
     {
-        string loot = "";
-        foreach (string line in lines)
+        bool EventIsRunning = false;
+    string loot = "";
+    const string marker = "ивентовый предмет:";
+
+    foreach (string line in lines)
+    {
+        if (line.Contains("Событие началось:"))
+            EventIsRunning = true;
+        else if (line.Contains("Событие \"Восстание Ледяного Пламени\" закрыто"))
+            EventIsRunning = false;
+        else if (EventIsRunning)
         {
-            int index = line.IndexOf("Ночные совы получили ивентовый предмет:");
-            loot = line.Substring(index, line.Length - index);
+            int index = line.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (index >= 0)
+                loot = line.Substring(index + marker.Length).Trim();
         }
+    }
         return loot;
     }
 
     public static int Warnings(string[] lines)
     {
+        bool EventIsRunning = false;
         int warningCount = 0;
         foreach (string line in lines)
         {
-            if (line.Contains("[Warning]"))
+            if (line.Contains("Событие началось:"))
+            {
+                EventIsRunning = true;
+            }
+            else if (line.Contains("Событие \"Восстание Ледяного Пламени\" закрыто"))
+            {
+                EventIsRunning = false;
+            }
+            else if (EventIsRunning && line.Contains("[Warning]"))
             {
                 warningCount++;
             }
@@ -96,25 +136,37 @@ public class Program
 
     public static int Error(string[] lines)
     {
+        bool EventIsRunning = false;
         int errorCount = 0;
         foreach (string line in lines)
         {
-            if (line.Contains("[Error]"))
+            if (line.Contains("Событие началось:"))
+            {
+                EventIsRunning = true;
+                errorCount = 0;
+            }
+            else if (line.Contains("Событие \"Восстание Ледяного Пламени\" закрыто"))
+            {
+                EventIsRunning = false;
+            }
+            else if (EventIsRunning && line.Contains("[Error]"))
             {
                 errorCount++;
             }
         }
         return errorCount;
     }
+
+
     public static string BuildReport(string[] lines)
     {
         return "Итоги:\n" +
-            $"Дата: {EventStart}\n" +
-            $"Победитель: {Winner}\n" +
-            $"Очки победителя: {Points}\n" +
-            $"Ивентовый предмет: {Loot}\n" +
-            $"Предупреждений во время события: {Warnings}\n" +
-            $"Ошибок во время события: {Error}";
+            $"Дата: {EventStart(lines)}\n" +
+            $"Победитель: {Winner(lines)}\n" +
+            $"Очки победителя: {Points(lines)}\n" +
+            $"Ивентовый предмет: {Loot(lines)}\n" +
+            $"Предупреждений во время события: {Warnings(lines)}\n" +
+            $"Ошибок во время события: {Error(lines)}";
     }
     public static void Main()
     {

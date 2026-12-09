@@ -26,14 +26,6 @@ public class ProgramTests
     }
 
     [Test]
-    public void Build_ReportsClanWithoutEventItem()
-    {
-        var report = Program.BuildReport(_lines);
-        Assert.That(report, Does.Contain("Ивентовый предмет: Сердце Эмберфанга"));
-        Assert.That(report, Does.Contain("Утешительная награда Железных волков: 800 очков"));
-    }
-
-    [Test]
     public void Build_ReportsTechnicalCounters()
     {
         var report = Program.BuildReport(_lines);

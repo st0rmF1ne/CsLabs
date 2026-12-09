@@ -1,12 +1,14 @@
 ﻿using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
+using lab02;
 
+namespace tests;
 public class ProgramTests
 {
     [Test]
     public void CheckConfiguration_ValidConfiguration_ServerIsReady()
     {
-        var result = Program.CheckConfiguration(50, 8, true, false);
+        var result = ProgramLab.CheckConfiguration(50, 8, true, false);
 
         Assert.That(result, Is.EqualTo("Сервер готов к запуску."));
     }
@@ -14,7 +16,7 @@ public class ProgramTests
     [Test]
     public void CheckConfiguration_ZeroPlayers_LaunchIsImpossible()
     {
-        var result = Program.CheckConfiguration(0, 8, true, false);
+        var result = ProgramLab.CheckConfiguration(0, 8, true, false);
 
         Assert.That(
             result,
@@ -24,7 +26,7 @@ public class ProgramTests
     [Test]
     public void CheckConfiguration_NotEnoughMemory_LaunchIsImpossible()
     {
-        var result = Program.CheckConfiguration(50, 1, true, false);
+        var result = ProgramLab.CheckConfiguration(50, 1, true, false);
 
         Assert.That(
             result,
@@ -34,7 +36,7 @@ public class ProgramTests
     [Test]
     public void CheckConfiguration_PublicServerWithPassword_LaunchWithWarning()
     {
-        var result = Program.CheckConfiguration(50, 8, true, true);
+        var result = ProgramLab.CheckConfiguration(50, 8, true, true);
 
         Assert.That(
             result,
@@ -44,7 +46,7 @@ public class ProgramTests
     [Test]
     public void CheckConfiguration_TooManyPlayersForAvailableMemory_LaunchWithWarning()
     {
-        var result = Program.CheckConfiguration(150, 4, true, false);
+        var result = ProgramLab.CheckConfiguration(150, 4, true, false);
 
         Assert.That(
             result,
@@ -55,7 +57,7 @@ public class ProgramTests
     [Test]
     public void CheckConfiguration_InvalidPlayersAndPublicServerWithPassword_LaunchIsImpossible()
     {
-        var result = Program.CheckConfiguration(0, 8, true, true);
+        var result = ProgramLab.CheckConfiguration(0, 8, true, true);
 
         Assert.That(
             result,

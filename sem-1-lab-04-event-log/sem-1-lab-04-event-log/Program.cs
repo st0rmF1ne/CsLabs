@@ -1,11 +1,11 @@
-﻿namespace Log;
+﻿
 
 public class LogEntry
 {
     public DateTime Timestamp;
-    public string Level;
-    public string Category;
-    public string Message;
+    public string Level = "";
+    public string Category = "";
+    public string Message = "";
 }
 public class Program
 {
@@ -150,7 +150,7 @@ public class Program
         }
         if (FatalServer)
         {
-            return "КРИТИЧЕСКАЯ ОШИБКА";
+            return "КРИТИЧЕСКАЯ ОШИБКА: сервер остановлен";
         }
         if (Error)
         {

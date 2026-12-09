@@ -50,20 +50,26 @@ public class Program
 
     public static SaveData LoadSave(string savesDirectory, SaveEntry entry)
     {
-        if (!File.Exists(savesDirectory))
-        {
-            return null;
-        }
-        try
-        {
-            string json = File.ReadAllText(savesDirectory);
-            SaveData save = JsonConvert.DeserializeObject<SaveData>(json);
-            return save;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
+        if (entry == null || string.IsNullOrEmpty(entry.FileName))
+    {
+        return null;
+    }
+
+    string filePath = Path.Combine(savesDirectory, entry.FileName);
+    if (!File.Exists(filePath))
+    {
+        return null;
+    }
+
+    try
+    {
+        string json = File.ReadAllText(filePath);
+        return JsonConvert.DeserializeObject<SaveData>(json);
+    }
+    catch (JsonException)
+    {
+        return null;
+    }
     }
 
     public static void PrintSave(SaveEntry entry, SaveData save)
@@ -101,7 +107,7 @@ public class Program
     {
         foreach (SaveEntry z in entries)
         {
-            if (z.Name != null && z.Name.Contains(name))
+            if (z.Name != null && z.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return z;
             }
@@ -161,18 +167,19 @@ public class Program
         {
             return;
         }
-        string backuppath = Path.Combine(savesDirectory, entry.FileName);
-        string targetpath = Path.Combine(backupsDirectory, entry.FileName);
+
+        string backupPath = Path.Combine(backupsDirectory, entry.FileName);
+        string targetPath = Path.Combine(savesDirectory, entry.FileName);
 
         try
         {
-            Directory.CreateDirectory(backupsDirectory);
-            File.Copy(backuppath, targetpath, true);
-            Console.WriteLine("Сохранение успешно востановлено из резервной копии");
+            Directory.CreateDirectory(savesDirectory);
+            File.Copy(backupPath, targetPath, true);
+            Console.WriteLine("Сохранение успешно восстановлено из резервной копии");
         }
         catch (IOException)
         {
-            Console.WriteLine("Ошбика не удалось восстановить сохранение");
+            Console.WriteLine("Ошибка не удалось восстановить сохранение");
         }
 
     }
@@ -243,7 +250,7 @@ public class Program
                 Console.WriteLine("\n Список сохранений:");
                 foreach (var entry in indexList)
                 {
-                    Console.WriteLine($"Слот {entry.Name} | Файл {entry.FileName} | Изменён {entry.UpdateAt}");
+                    Console.WriteLine($"Слот {entry.Name} | Файл {entry.FileName} | Изменён {entry.UpdatedAt}");
                 }
                 continue;
             }
@@ -317,7 +324,7 @@ public class Program
                             }
                             SaveGame(savesDirectory, foundentry, save);
 
-                            foundentry.UpdateAt = DateTime.Now;
+                            foundentry.UpdatedAt = DateTime.Now;
 
                             SaveIndex(indexPath, indexList);
 

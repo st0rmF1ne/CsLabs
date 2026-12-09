@@ -3,7 +3,7 @@
 namespace lab02;
 
 
-public class Program
+public class ProgramLab
 {
     public static void Main()
     {
