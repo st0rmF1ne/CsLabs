@@ -1,16 +1,16 @@
 ﻿using Newtonsoft.Json;
 using System.Linq.Expressions;
 using System.Xml.Linq;
-namespace manager;
+
 
 public class SaveEntry
 {
     [JsonProperty("name")]
     public string Name { get; set; }
     [JsonProperty("file")]
-    public string File { get; set; }
-    [JsonProperty("UpdateAt")]
-    public DateTime UpdateAt { get; set; }
+    public string FileName { get; set; }
+    [JsonProperty("updateAt")]
+    public DateTime UpdatedAt { get; set; }
 }
 public class Position
 {
@@ -25,7 +25,7 @@ public class SaveData
     public int Health { get; set; }
     public List<string> Inventory { get; set; }
 }
-internal class Program
+public class Program
 {
 
     public static List<SaveEntry> LoadIndex(string indexPath)
@@ -114,14 +114,14 @@ internal class Program
         try
         {
             string json = JsonConvert.SerializeObject(save, Formatting.Indented);
-            File.WriteAllText(Path.Combine(savesDirectory, entry.File), json);
+            File.WriteAllText(Path.Combine(savesDirectory, entry.FileName), json);
         }
         catch (IOException)
         {
             Console.WriteLine("Ошибка");
         }
     }
-
+        
     public static void SaveIndex(string indexPath, List<SaveEntry> entries)
     {
         try
@@ -137,12 +137,12 @@ internal class Program
 
     public static void CreateBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
     {
-        if (entry == null || string.IsNullOrEmpty(entry.File))
+        if (entry == null || string.IsNullOrEmpty(entry.FileName))
         {
             return;
         }
-        string sourcepath = Path.Combine(savesDirectory, entry.File);
-        string destpath = Path.Combine(backupsDirectory, entry.File);
+        string sourcepath = Path.Combine(savesDirectory, entry.FileName);
+        string destpath = Path.Combine(backupsDirectory, entry.FileName);
         try
         {
             Directory.CreateDirectory(backupsDirectory);
@@ -157,12 +157,12 @@ internal class Program
 
     public static void RestoreBackup(string savesDirectory, string backupsDirectory, SaveEntry entry)
     {
-        if (entry == null || string.IsNullOrEmpty(entry.File))
+        if (entry == null || string.IsNullOrEmpty(entry.FileName))
         {
             return;
         }
-        string backuppath = Path.Combine(savesDirectory, entry.File);
-        string targetpath = Path.Combine(backupsDirectory, entry.File);
+        string backuppath = Path.Combine(savesDirectory, entry.FileName);
+        string targetpath = Path.Combine(backupsDirectory, entry.FileName);
 
         try
         {
@@ -179,11 +179,11 @@ internal class Program
 
     public static void DeleteSave(string savesDirectory, string indexPath, List<SaveEntry> entries, SaveEntry entry)
     {
-        if (entry == null || string.IsNullOrEmpty(entry.File))
+        if (entry == null || string.IsNullOrEmpty(entry.FileName))
         {
             return;
         }
-        string fulepath = Path.Combine(savesDirectory, entry.File);
+        string fulepath = Path.Combine(savesDirectory, entry.FileName);
         if (File.Exists(fulepath))
         {
             try
@@ -243,7 +243,7 @@ internal class Program
                 Console.WriteLine("\n Список сохранений:");
                 foreach (var entry in indexList)
                 {
-                    Console.WriteLine($"Слот {entry.Name} | Файл {entry.File} | Изменён {entry.UpdateAt}");
+                    Console.WriteLine($"Слот {entry.Name} | Файл {entry.FileName} | Изменён {entry.UpdateAt}");
                 }
                 continue;
             }
