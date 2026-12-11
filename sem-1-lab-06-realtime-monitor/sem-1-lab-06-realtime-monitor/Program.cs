@@ -47,12 +47,51 @@ public class ServerMonitor
     }
 }
 
+public static class Monitor
+{
+    public static double[] CPUm = new double[20];
+    public static double[] Ramm = new double[20];
+    public static double[] Tm = new double[20];
+    private static int count = 0;
+
+    public static void Add(double cpu, double ram, double temperature)
+    {
+        if (count < 20)
+        {
+            CPUm[count] = cpu;
+            Ramm[count] = ram;
+            Tm[count] = temperature;
+            count++;
+        }
+        else
+        {
+            for (int i = 0; i < CPUm.Length - 1; i++)
+            {
+                CPUm[i] = CPUm[i + 1];
+                Ramm[i] = Ramm[i + 1];
+                Tm[i] = Tm[i + 1];
+            }
+            CPUm[count - 1] = cpu;
+            Ramm[count - 1] = ram;
+            Tm[count - 1] = temperature;
+        }
+    }
+    public static string[] RenderGraph(double[] values)
+    {
+        var columns = new string[20];
+        for (int w = 0; w < 20; w++)
+        {
+            string col = "";
+            for (int h = 10; h >= 2; h--)
+                col += Math.Round(values[w]) >= h * 10 ? "#" : " ";
+            columns[w] = col;
+        }
+        return columns;
+    }
+}
 internal class Program
 {
-    private static double[] CPUm = new double[20];
-    private static double[] Ramm = new double[20];
-    private static double[] Tm = new double[20];
-    private static int count = 0;
+   
 
     public static void Main()
     {
@@ -71,44 +110,22 @@ internal class Program
 
     public static void OnDataReceived(double cpu, double ram, double temperature)
     {
-        if (count<20)
-        {
-            CPUm[count] = cpu;
-            Ramm[count] = ram;
-            Tm[count] = temperature;
-            count++;
-        }
-        else
-        {
-            for (int i = 0; i<CPUm.Length-1; i++)
-            {
-                CPUm[i] = CPUm[i + 1];
-                Ramm[i] = Ramm[i + 1];
-                Tm[i] = Tm[i + 1];
-            }
-            CPUm[count-1] = cpu;
-            Ramm[count - 1] = ram;
-            Tm[count-1] = temperature;
-        }
+        Monitor.Add(cpu, ram, temperature);
+        Console.Clear();
+        Draw(Monitor.CPUm);
 
-        for (int h = 10; h >= 1; h--)
+
+    }
+    private static void Draw(double[] values)
+    {
+        var columns = Monitor.RenderGraph(values);
+        for (int row = 0; row < 9; row++)
         {
-            for (int w = 0; w < count ; w++)
-            {
-                if (Math.Round(CPUm[w]) >= h * 10)
-                {
-                    Console.Write("#");
-                }
-                else
-                {
-                    Console.Write(' ');
-                }
-            }
+            Console.Write($"{(10 - row) * 10,3} |");
+            foreach (var col in columns)
+                Console.Write(col[row] + "  ");
             Console.WriteLine();
         }
-        //Console.WriteLine(string.Join(" ", CPUm));
-
-
-
+        Console.WriteLine("    +" + new string('-', 60));
     }
 }
